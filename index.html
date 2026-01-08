@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cable Electric Field Calculator</title>
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        input, button {
+            margin: 5px 0;
+            padding: 6px;
+            width: 100%;
+        }
+
+        #maxField {
+            font-weight: bold;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Cable Insulation Electric Field</h1>
+
+    <label>Inner Radius(mm):</label>
+    <input type="number" id="innerRadius">
+
+    <label>Outer Radius(mm):</label>
+    <input type="number" id="outerRadius">
+
+    <label>Applied Voltage(kV):</label>
+    <input type="number" id="voltage">
+
+    <button onclick="calculateField()">Calculate</button>
+
+    <div id="maxField"></div>
+
+    <canvas id="fieldChart"></canvas>
+
+<script>
+    function calculateField() {
+        const a = parseFloat(document.getElementById("innerRadius").value);
+        const b = parseFloat(document.getElementById("outerRadius").value);
+        const V = parseFloat(document.getElementById("voltage").value);
+
+        if (a <= 0 || b <= a || V <= 0) {
+            alert("Please enter valid values (b > a > 0)");
+            return;
+        }
+
+        let rValues = [];
+        let eValues = [];
+
+        const points = 100;
+        const ln = Math.log(b / a);
+
+        for (let i = 0; i <= points; i++) {
+            let r = a + (i * (b - a) / points);
+            let E = V / (r * ln); // kV/mm
+
+            rValues.push(r.toFixed(3));
+            eValues.push(E.toFixed(4));
+        }
+
+        const maxE = V / (a * ln);
+        document.getElementById("maxField").innerHTML =
+            "Maximum Electric Field = " + maxE.toFixed(4) + " kV/mm (at r = " + a + " mm)";
+
+        drawChart(rValues, eValues);
+    }
+
+    let chart;
+    function drawChart(r, E) {
+        const ctx = document.getElementById('fieldChart').getContext('2d');
+
+        if (chart) {
+            chart.destroy();
+        }
+
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: r,
+                datasets: [{
+                    label: 'Electric Field (kV/mm)',
+                    data: E,
+                    borderWidth: 2,
+                    fill: false
+                }]
+            },
+            options: {
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Radius (mm)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Electric Field (kV/mm)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
